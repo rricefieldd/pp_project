@@ -1,0 +1,4 @@
+http_addr: "127.0.0.1:38081"
+database_url: "postgres://postgres:locallevel@127.0.0.1:5432/level_db?sslmode=disable"
+rpc_addr: "127.0.0.1:38091"
+redis_addr: "127.0.0.1:6379"

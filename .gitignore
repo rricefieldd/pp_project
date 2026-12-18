@@ -1,0 +1,6 @@
+.local/
+__pycache__/
+coverage.out
+*.zip
+bin/
+README.md

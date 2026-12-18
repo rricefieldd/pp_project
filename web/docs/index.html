@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Взорви это! · Swagger UI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./vendor/swagger-ui.css">
+  <style>
+    * { box-sizing:border-box }
+    body { margin:0; background:#faf9fd; font:16px system-ui,sans-serif }
+    nav { background:#27203f; border-bottom:4px solid #756496; color:#ffda74 }
+    nav div { display:flex; align-items:center; gap:20px; margin:auto; padding:16px 20px; max-width:1460px }
+    nav b { margin-right:auto; font-size:17px; letter-spacing:.03em; display:flex; align-items:center; gap:12px }
+    nav b::before { content:""; display:block; width:32px; height:32px; background:url(../art/bomb.png) left center/auto 32px no-repeat; image-rendering:pixelated }
+    nav a { color:white; font-size:14px; font-weight:600; text-underline-offset:4px }
+    nav a:hover { color:#ffda74 }
+    .swagger-ui .info { margin:32px 0 20px }
+    .swagger-ui .info .title, .swagger-ui .opblock-tag { color:#30294a }
+    .swagger-ui .scheme-container { padding:12px 0; box-shadow:none; border-block:1px solid #ddd7eb }
+    .swagger-ui .opblock-tag small { font-size:14px }
+    @media(max-width:600px){
+      nav div { padding:12px; gap:12px }
+      nav b { font-size:13px; gap:4px }
+      .swagger-ui .wrapper { padding:0 10px }
+      .swagger-ui .info .title { font-size:26px }
+      .swagger-ui .opblock-tag { font-size:18px }
+      .swagger-ui .opblock-tag small { display:none }
+      .swagger-ui .opblock .opblock-summary { flex-wrap:wrap; gap:5px }
+      .swagger-ui .opblock .opblock-summary-path { font-size:12px; max-width:none }
+      .swagger-ui .opblock .opblock-summary-description { display:none }
+    }
+  </style>
+</head>
+<body>
+  <nav aria-label="Проект"><div><b>ВЗОРВИ ЭТО!</b><a href="./openapi.yaml">OpenAPI</a><a href="/">К игре</a></div></nav>
+  <main id="swagger-ui"></main>
+  <script src="./vendor/swagger-ui-bundle.js"></script>
+  <script>
+    window.ui = SwaggerUIBundle({
+      dom_id: '#swagger-ui', url: './openapi.yaml', validatorUrl: null,
+      deepLinking: true, displayRequestDuration: true,
+      docExpansion: 'list', defaultModelsExpandDepth: 0
+    })
+  </script>
+</body>
+</html>

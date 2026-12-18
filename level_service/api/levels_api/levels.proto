@@ -1,0 +1,12 @@
+syntax = "proto3";
+package world;
+option go_package = "vzorvi/level_service/internal/pb/levels_api";
+message LevelKey { string id = 1; }
+message Arena {
+  string id = 1;
+  string title = 2;
+  repeated string rows = 3;
+}
+service Levels {
+  rpc Get(LevelKey) returns (Arena);
+}

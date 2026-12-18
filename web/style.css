@@ -1,0 +1,360 @@
+:root {
+  color-scheme: dark;
+  --size: min(600px, calc(100vw - 38px), calc(100dvh - 232px));
+  --stroke: #110d24;
+  --gold: #ffda61;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 50% 40%, #47307466, transparent 70%), #17132b;
+  color: #fff4e3;
+  font:
+    700 15px system-ui,
+    sans-serif;
+  user-select: none;
+  overscroll-behavior: none;
+}
+body:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #211c382f 50%, transparent 50%),
+    linear-gradient(#211c382f 50%, transparent 50%),
+    radial-gradient(#9b83de31 1.3px, transparent 1.6px) 5px 5px;
+  background-size:
+    64px 64px,
+    64px 64px,
+    32px 32px;
+  z-index: -1;
+}
+main {
+  width: calc(var(--size) + 32px);
+  padding: 14px 0;
+  container-type: inline-size;
+}
+canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+header,
+nav,
+footer,
+.hud,
+.hud > div,
+#level,
+#pad {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header {
+  margin: 0 2px 2.3cqw;
+}
+#logo {
+  width: 60%;
+  height: auto;
+}
+nav {
+  gap: 1.55cqw;
+}
+button {
+  color: inherit;
+  background: #403761;
+  border: 2px solid var(--stroke);
+  border-radius: 8px;
+  box-shadow:
+    inset 0 3px #726591,
+    inset 0 -4px #2b254c,
+    0 3px var(--stroke);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: filter 0.12s;
+}
+button:hover {
+  filter: brightness(1.22);
+}
+button:active,
+button.pressed {
+  transform: translateY(2px);
+  filter: brightness(1.4);
+  box-shadow: inset 0 2px #241943;
+}
+nav button {
+  width: 7.7cqw;
+  height: 7.7cqw;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+nav canvas {
+  width: 66%;
+}
+.unit {
+  background: #483e69;
+  padding: 0 13px 13px;
+  border: 3px solid #0e0a1e;
+  border-radius: 17px;
+  box-shadow:
+    inset 0 4px #786c9b,
+    inset 0 -5px #312646,
+    0 5px #0e0a1e,
+    0 17px 36px #08051c50;
+}
+.hud {
+  margin: 2.5cqw 0 2.3cqw;
+  padding: 1.2cqw 2.5cqw;
+  border: 2px solid #221a39;
+  background: #261e40;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 3px #18142e,
+    0 2px #65567e;
+  min-height: 10.3cqw;
+}
+.hud > div {
+  gap: 1.1cqw;
+}
+.hud span {
+  font-size: clamp(9px, 1.8cqw, 12px);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: #c2b9e2;
+  line-height: 1.25;
+}
+.hud b {
+  display: block;
+  font:
+    1000 4.7cqw/1 "Courier New",
+    monospace;
+  letter-spacing: 0.015em;
+  text-shadow: 0 0.4cqw #514068;
+  color: white;
+  margin-top: 0.25cqw;
+}
+#score,
+#num,
+#level i {
+  color: var(--gold);
+}
+#coin,
+#enemy {
+  width: 6.5cqw;
+}
+#hearts {
+  width: 14.8cqw;
+}
+#level,
+#player {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+}
+#level {
+  text-align: left;
+  gap: 1.1cqw;
+}
+#level i {
+  font-style: normal;
+  font-size: 3cqw;
+}
+.frame {
+  position: relative;
+  box-shadow:
+    0 0 0 4px #161328,
+    0 6px #72618e;
+  border-radius: 3px;
+  overflow: hidden;
+}
+#board {
+  width: 100%;
+  touch-action: none;
+}
+footer {
+  padding: 3cqw 0.8cqw 0;
+  color: #b9add7;
+  font-size: clamp(11px, 2.1cqw, 14px);
+}
+kbd {
+  display: inline-block;
+  font: 700 2.15cqw monospace;
+  background: #342b50;
+  border: 1px solid #54466e;
+  border-bottom-width: 3px;
+  border-radius: 5px;
+  padding: 3px 0.9cqw;
+  color: #e8e1ff;
+}
+#player {
+  color: #ffdc76;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 29%;
+}
+#shade {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #100d29a6;
+}
+#shade[hidden],
+#pad {
+  display: none;
+}
+#dialog {
+  width: 78%;
+  max-height: 92%;
+  overflow: auto;
+  background: #292140;
+  border: 3px solid #141027;
+  box-shadow:
+    inset 0 0 0 3px #72619a,
+    0 6px #140f27;
+  border-radius: 12px;
+  padding: 4cqw;
+  text-align: center;
+}
+h2 {
+  font-size: 5cqw;
+  margin: 0 0 1.6cqw;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+p {
+  margin: 1cqw 0 2cqw;
+  font-size: clamp(12px, 2.6cqw, 16px);
+  color: #dcd3ff;
+}
+#dialog button,
+#dialog input {
+  width: 100%;
+  font-size: clamp(13px, 3cqw, 18px);
+  padding: 1.7cqw;
+  margin: 0.8cqw 0 1cqw;
+}
+#dialog input {
+  border: 2px solid #7765a8;
+  background: #18132e;
+  border-radius: 6px;
+  user-select: text;
+}
+#dialog button.primary,
+#drop {
+  background: #ffbc46;
+  color: #301c37;
+  box-shadow:
+    inset 0 4px #ffe787,
+    inset 0 -5px #ce642f,
+    0 3px #150f24;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.6cqw 1cqw;
+  font: 700 2.7cqw monospace;
+}
+@media (pointer: coarse), (max-width: 700px) {
+  :root {
+    --size: min(
+      calc(100vw - 38px),
+      calc(100dvh - 138px - min(45vw, 205px)),
+      540px
+    );
+  }
+  main {
+    padding: 8px 0;
+  }
+  #pad {
+    display: flex;
+    margin: 14px 6cqw 0;
+    touch-action: none;
+  }
+  .cross {
+    display: grid;
+    grid-template-columns: repeat(3, 14cqw);
+    grid-template-rows: repeat(3, 12cqw);
+    max-height: 180px;
+  }
+  .cross button {
+    padding: 0;
+    font-size: 5cqw;
+    touch-action: none;
+  }
+  [data-dir="up"] {
+    grid-column: 2;
+  }
+  [data-dir="left"] {
+    grid-area: 2/1;
+  }
+  [data-dir="right"] {
+    grid-area: 2/3;
+  }
+  [data-dir="down"] {
+    grid-area: 3/2;
+  }
+  #drop {
+    width: 24cqw;
+    height: 24cqw;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    touch-action: none;
+  }
+  #drop canvas {
+    width: 73%;
+  }
+  footer span {
+    display: none;
+  }
+  footer {
+    justify-content: center;
+  }
+  #player {
+    max-width: 90%;
+    font-size: 14px;
+    padding: 3px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  :root {
+    --size: min(55vw, calc(100dvh - 110px));
+  }
+  #pad {
+    position: fixed;
+    inset: 40% 1vw auto;
+    pointer-events: none;
+    margin: 0;
+  }
+  #pad button {
+    pointer-events: auto;
+  }
+  footer {
+    display: none;
+  }
+}
+
+/* Keep the original black-backed sprites legible in the HUD. */
+#coin,
+#enemy {
+  border-radius: 22%;
+  background: #000;
+  box-shadow: 0 0 0 2px #000;
+}
+#drop canvas {
+  border-radius: 50%;
+  background: #000;
+  box-shadow: 0 0 0 2px #000;
+}

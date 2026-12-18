@@ -1,0 +1,6 @@
+http_addr: "127.0.0.1:38080"
+database_url: "postgres://postgres:localgame@127.0.0.1:5432/game_db?sslmode=disable"
+redis_addr: "127.0.0.1:6379"
+kafka_addr: "127.0.0.1:9092"
+player_addr: "127.0.0.1:38092"
+level_addr: "127.0.0.1:38091"

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <title>Взорви это!</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <canvas
+          id="logo"
+          width="153"
+          height="23"
+          aria-label="Взорви это!"
+          role="img"
+        ></canvas>
+        <nav>
+          <button id="ranking" aria-label="Таблица лидеров" title="Рекорды">
+            <canvas width="16" height="16"></canvas>
+          </button>
+          <button id="pause" aria-label="Пауза" title="Пауза (P)">
+            <canvas width="16" height="16"></canvas>
+          </button>
+          <button id="reset" aria-label="Заново" title="Заново (R)">
+            <canvas width="16" height="16"></canvas>
+          </button>
+        </nav>
+      </header>
+      <section class="unit">
+        <div class="hud">
+          <div>
+            <canvas id="coin" width="16" height="16"></canvas
+            ><span>SCORE<b id="score">000</b></span>
+          </div>
+          <div>
+            <canvas id="enemy" width="16" height="16"></canvas
+            ><span>ВРАГИ<b id="left">03</b></span>
+          </div>
+          <div>
+            <span
+              >ЖИЗНИ<canvas id="hearts" width="48" height="16"></canvas
+            ></span>
+          </div>
+          <button id="level" title="Выбрать арену">
+            <span>УРОВЕНЬ<b id="num">01</b></span
+            ><i>▾</i>
+          </button>
+        </div>
+        <div class="frame">
+          <canvas
+            id="board"
+            width="600"
+            height="600"
+            aria-label="Игровое поле"
+          ></canvas>
+          <div id="shade" hidden>
+            <section id="dialog" role="dialog" aria-modal="true"></section>
+          </div>
+        </div>
+      </section>
+      <footer>
+        <span><kbd>WASD</kbd> или <kbd>↑↓←→</kbd> Ход</span
+        ><span><kbd>Пробел</kbd> Бомба</span><button id="player"></button>
+      </footer>
+      <div id="pad">
+        <div class="cross">
+          <button data-dir="up">▲</button><button data-dir="left">◀</button
+          ><button data-dir="down">▼</button
+          ><button data-dir="right">▶</button>
+        </div>
+        <button id="drop" aria-label="Бомба">
+          <canvas width="16" height="16"></canvas>
+        </button>
+      </div>
+    </main>
+    <script src="files.js"></script>
+    <script src="art.js"></script>
+    <script src="animation.js"></script>
+    <script src="import.js"></script>
+    <script src="play.js"></script>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+http_addr: "127.0.0.1:38082"
+database_url: "postgres://postgres:localplayer@127.0.0.1:5432/player_db?sslmode=disable"
+rpc_addr: "127.0.0.1:38092"
+redis_addr: "127.0.0.1:6379"
+kafka_addr: "127.0.0.1:9092"

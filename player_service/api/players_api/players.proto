@@ -1,0 +1,20 @@
+syntax = "proto3";
+package world;
+option go_package = "vzorvi/player_service/internal/pb/players_api";
+message PlayerKey { string id = 1; }
+message Player {
+  string name = 1;
+  int32 best = 2;
+  int32 kills = 3;
+  int32 wins = 4;
+  int32 deaths = 5;
+}
+message State {
+  string session = 1;
+  string name = 2;
+  bytes snapshot = 3;
+}
+service Players {
+  rpc Get(PlayerKey) returns (Player);
+  rpc SaveState(State) returns (PlayerKey);
+}

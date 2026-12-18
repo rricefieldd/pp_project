@@ -1,0 +1,251 @@
+openapi: 3.0.3
+info:
+  title: Игровой API
+  version: 1.1.0
+  description: |
+    Раскрой метод и нажми **Try it out → Execute**. Запросы меняют данные локальной игры.
+
+    Чтобы сыграть, создай профиль, начни партию с тем же именем и скопируй поле `ID` из ответа в параметр `id` первого хода.
+
+    Для проверки Redis дважды запроси список арен. В **Response headers** поле `x-cache` показывает источник данных.
+servers:
+  - url: /
+    description: Локальная игра через Nginx
+tags:
+  - name: Level Service
+    description: Арены и карты
+  - name: Player Service
+    description: Профиль и статистика
+  - name: Game Service
+    description: Партии, ходы и рейтинг
+paths:
+  /api/levels:
+    get:
+      operationId: listLevels
+      tags: [Level Service]
+      summary: Получить список арен
+      description: Список хранится в Redis до пяти минут. При отсутствии ключа levels:list сервис загружает карты из level_db и заново заполняет кэш.
+      responses:
+        '200':
+          description: Все доступные арены
+          headers:
+            X-Cache: {$ref: '#/components/headers/Cache'}
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Level'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /api/players:
+    post:
+      operationId: registerPlayer
+      tags: [Player Service]
+      summary: Создать профиль или получить статистику
+      description: Повторная отправка того же имени вернёт существующий профиль. Счётчики обновляются асинхронно через Kafka. Нулевые значения могут отсутствовать в ответе.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [Name]
+              properties:
+                Name: {$ref: '#/components/schemas/Name'}
+            example: {Name: Лиса}
+      responses:
+        '200':
+          description: Профиль игрока
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Player'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /api/game/start:
+    post:
+      operationId: startGame
+      tags: [Game Service]
+      summary: Начать партию
+      description: Сначала выполни POST /api/players. Выбери ID из GET /api/levels. Игровой сервис проверяет профиль и получает карту по gRPC. Каждый запрос создаёт новую сессию.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [Name, Level]
+              properties:
+                Name: {$ref: '#/components/schemas/Name'}
+                Level: {type: string, minLength: 1, example: '1'}
+            example: {Name: Лиса, Level: '1'}
+      responses:
+        '200':
+          description: Начальное состояние. Скопируй ID для выполнения хода.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Session'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '503':
+          description: Профиль или арена не найдены, либо зависимый сервис недоступен
+          content:
+            text/plain:
+              schema: {type: string, example: service unavailable}
+  /api/game/{id}/step:
+    post:
+      operationId: stepGame
+      tags: [Game Service]
+      summary: Сделать ход
+      description: |
+        Начни с `Seq = 1`. Для следующего хода увеличь полученный Seq на единицу.
+        Повтор, пропуск номера или ход после конца партии возвращает текущее состояние без изменений.
+        Чтобы пропустить ход, оставь Dir пустым. Бомба устанавливается до перемещения.
+        Сервис сверяет снимок Redis с PostgreSQL при сохранении хода.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Значение поля ID из ответа POST /api/game/start
+          schema: {type: string, pattern: '^[0-9a-f]{32}$'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [Seq]
+              properties:
+                Seq: {type: integer, minimum: 1}
+                Dir: {type: string, enum: [up, down, left, right, ''], default: ''}
+                Bomb: {type: boolean, default: false}
+            example: {Seq: 1, Dir: right, Bomb: false}
+      responses:
+        '200':
+          description: Состояние после обработки команды
+          headers:
+            X-Cache: {$ref: '#/components/headers/Cache'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Session'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '404':
+          description: Сессия не найдена
+          content:
+            text/plain:
+              schema: {type: string, example: session not found}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /api/game/leaderboard:
+    get:
+      operationId: leaderboard
+      tags: [Game Service]
+      summary: Посмотреть топ-10 игроков
+      description: Лучший результат каждого игрока за завершённые партии. Если в Redis нет рейтинга, сервис собирает его из game_db. До первого результата возвращается пустой массив.
+      responses:
+        '200':
+          description: Рейтинг по убыванию числа монет
+          headers:
+            X-Cache: {$ref: '#/components/headers/Cache'}
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 10
+                items:
+                  type: object
+                  required: [Member, Score]
+                  properties:
+                    Member: {type: string, example: Лиса}
+                    Score: {type: number, example: 11}
+        '503': {$ref: '#/components/responses/Unavailable'}
+components:
+  headers:
+    Cache:
+      description: HIT означает чтение из Redis. MISS означает чтение из PostgreSQL при отсутствии подходящих данных в кэше. BYPASS означает обращение к PostgreSQL при недоступности Redis.
+      schema: {type: string, enum: [HIT, MISS, BYPASS]}
+  responses:
+    Invalid:
+      description: Некорректный JSON или недопустимые значения полей
+      content:
+        text/plain:
+          schema: {type: string, example: invalid request}
+    Unavailable:
+      description: Не удалось получить или сохранить данные
+      content:
+        text/plain:
+          schema: {type: string}
+  schemas:
+    Name:
+      type: string
+      minLength: 1
+      maxLength: 16
+      pattern: '^[а-яА-ЯёЁa-zA-Z0-9_-]{1,16}$'
+      example: Лиса
+    Player:
+      type: object
+      required: [name]
+      properties:
+        name: {$ref: '#/components/schemas/Name'}
+        best: {type: integer, description: Рекорд в монетах, example: 11}
+        kills: {type: integer, description: Побеждённые враги, example: 5}
+        wins: {type: integer, description: Выигранные партии, example: 1}
+        deaths: {type: integer, description: Потерянные жизни, example: 2}
+    Level:
+      type: object
+      required: [ID, Title, Rows]
+      properties:
+        ID: {type: string, example: '1'}
+        Title: {type: string, example: Сад искр}
+        Rows:
+          type: array
+          description: "Карта 15×15. Символы P и E отмечают игрока и врага, # обозначает камень, + кирпич, точка обозначает пол."
+          items: {type: string}
+          example: ["###############", "#P...+....+..E#", "#.#.#.#.#.#.#.#", "#.....+..+....#", "#.#.#.#.#+#.#+#", "#...++....++..#", "#.#.#.#.#.#.#.#", "#+............#", "#.#.#+#.#.#+#.#", "#.+...+..+...+#", "#+#.#.#.#+#.#.#", "#.............#", "#.#.#+#.#.#.#.#", "#E..+..+.....E#", "###############"]
+    Pos:
+      type: object
+      required: [X, Y]
+      properties:
+        X: {type: integer, example: 1}
+        Y: {type: integer, example: 1}
+    Actor:
+      allOf:
+        - {$ref: '#/components/schemas/Pos'}
+        - type: object
+          required: [ID, Dir]
+          properties:
+            ID: {type: integer, description: У игрока ID равен нулю, example: 0}
+            Dir: {type: string, enum: [up, down, left, right], example: down}
+    Bomb:
+      allOf:
+        - {$ref: '#/components/schemas/Pos'}
+        - type: object
+          required: [Owner, Left]
+          properties:
+            Owner: {type: integer, description: ID персонажа}
+            Left: {type: integer, description: Число ходов до взрыва}
+    World:
+      type: object
+      required: [Rows, Hero, Enemies, Coins, Bombs, Fire, Tick, Shield, Lives, Score, Status, Seed]
+      properties:
+        Rows: {type: array, items: {type: string}, example: ["###############", "#....+....+...#", "#.#.#.#.#.#.#.#", "#.....+..+....#", "#.#.#.#.#+#.#+#", "#...++....++..#", "#.#.#.#.#.#.#.#", "#+............#", "#.#.#+#.#.#+#.#", "#.+...+..+...+#", "#+#.#.#.#+#.#.#", "#.............#", "#.#.#+#.#.#.#.#", "#...+..+......#", "###############"]}
+        Hero: {$ref: '#/components/schemas/Actor'}
+        Enemies:
+          type: array
+          items: {$ref: '#/components/schemas/Actor'}
+          example: [{X: 13, Y: 1, ID: 1, Dir: down}, {X: 1, Y: 13, ID: 2, Dir: down}, {X: 13, Y: 13, ID: 3, Dir: down}]
+        Coins: {type: array, items: {$ref: '#/components/schemas/Pos'}, example: [{X: 3, Y: 1}, {X: 5, Y: 3}]}
+        Bombs: {type: array, items: {$ref: '#/components/schemas/Bomb'}, example: []}
+        Fire: {type: array, items: {$ref: '#/components/schemas/Pos'}, example: []}
+        Tick: {type: integer, description: Номер такта}
+        Shield: {type: integer, description: Оставшиеся такты защиты}
+        Lives: {type: integer, example: 3}
+        Score: {type: integer, description: Собранные монеты}
+        Status: {type: string, enum: [playing, won, lost]}
+        Seed: {type: integer, format: int64, description: Состояние генератора случайных чисел}
+    Session:
+      type: object
+      required: [ID, Name, Level, Seq, World, Last]
+      properties:
+        ID: {type: string, example: '67fb4ffd4f214a1297af905016916d81'}
+        Name: {$ref: '#/components/schemas/Name'}
+        Level: {type: string, example: '1'}
+        Seq: {type: integer, description: Номер последнего принятого хода}
+        World: {$ref: '#/components/schemas/World'}
+        Last: {type: integer, format: int64, description: Время последнего хода в миллисекундах Unix или 0 до первого хода}

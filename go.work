@@ -1,0 +1,7 @@
+go 1.25.0
+
+use (
+	./game_service
+	./level_service
+	./player_service
+)
